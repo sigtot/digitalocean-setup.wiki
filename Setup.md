@@ -50,3 +50,83 @@ This should produce the following output
 We can also nagivate to server_ip in our browser and see the nginx welcome page
 * Your droplet is now serving the contents of /var/www/html
 
+## Install MySQL
+* Begin by installing mysql-server
+```
+sudo apt-get install mysql-server
+```
+The installer will ask you to set a root password. Set a strong one and write it down somewhere safe. It will usually just be read from a config file somewhere anyway.
+* Secure the installation
+```
+mysql_secure_installation
+```
+The process will ask you a lot of difficult questions.
+* We're going with the following configuration
+  - Validate Passwords?: **No**
+  - Change password?: **No**
+  - Remove anonymous users?: **Yes**
+  - Disallow root login remotely?: **Yes**
+  - Remove test database?: **No**
+  - Reload privilege tables?: **Yes**
+## Install PHP
+* Install php process manager for nginx
+```
+sudo apt-get install php-fpm php-mysql
+```
+* Open the configuration file (you can check your php version with `php --version`
+```
+sudo nano /etc/php/7.0/fpm/php.ini
+```
+* Find the line `;cgi.fix_pathinfo=1`, uncomment it and set it to 0. It should then look like
+```
+cgi.fix_pathinfo=0
+```
+Note, it is extremely insecure to set this to 1 and is not reccomended. 
+* Save and close the file and restart php
+```
+sudo systemctl restart php7.0-fpm
+```
+## Configure nginx to use php-fpm
+* Open the configuration file
+```
+sudo nano /etc/nginx/sites-available/default
+```
+* We will make the following changes to this file:
+  - Add index.php in front of all the other index filenames (right in front of index.html)
+  - Set server_name to server_ip (or domain name if DNS is setup)
+  - Enable php by uncommenting the block starting with `location ~ \.php$ {` and with php7.0-fpm
+  - Uncomment the .htacces block starting with `location ~ /\.ht {` too 
+
+With all our changes the config file should look roughly like this (comments removed)
+```
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    root /var/www/html;
+    index index.php index.html index.htm index.nginx-debian.html;
+
+    server_name server_domain_or_IP;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php7.0-fpm.sock;
+    }
+
+    location ~ /\.ht {
+        deny all;
+    }
+}
+```
+* Test the config file for syntax errors with 
+```
+sudo nginx -t
+```
+* Reload nginx with the new config if all went well
+```
+sudo systemctl reload nginx
+```
