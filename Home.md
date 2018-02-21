@@ -1,0 +1,1 @@
+Step by step setup of my digitalocean droplet
