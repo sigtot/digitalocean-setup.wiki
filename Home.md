@@ -1,1 +1,1 @@
-Step by step setup of my digitalocean droplet
+Setup guide [here](https://github.com/sigtot/digitalocean-setup/wiki/Setup)
