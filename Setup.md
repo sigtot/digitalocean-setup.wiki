@@ -81,7 +81,7 @@ sudo nano /etc/php/7.0/fpm/php.ini
 ```
 cgi.fix_pathinfo=0
 ```
-Note, it is extremely insecure to set this to 1 and is not reccomended. 
+Note, it is extremely insecure to set this to 1 and is not recommended. 
 * Save and close the file and restart php
 ```
 sudo systemctl restart php7.0-fpm
